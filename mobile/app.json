@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Paparisa Coffee POS",
+    "slug": "paparisa-coffee-pos",
+    "version": "2.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#1b4d33"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "id.paparisa.pos"
+    },
+    "android": {
+      "package": "id.paparisa.pos",
+      "adaptiveIcon": {
+        "backgroundColor": "#1b4d33"
+      },
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "BLUETOOTH",
+        "BLUETOOTH_ADMIN",
+        "BLUETOOTH_CONNECT",
+        "BLUETOOTH_SCAN",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-asset",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "42d6b2e9-df64-40d0-a203-02809156d0fc"
+      }
+    },
+    "owner": "jihat32"
+  }
+}

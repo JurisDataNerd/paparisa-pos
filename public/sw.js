@@ -1,0 +1,78 @@
+const CACHE_NAME = "paparisa-pos-v3";
+const SHELL_ROUTES = ["/pos", "/orders", "/customers", "/dashboard", "/login", "/icons/icon-192.png", "/icons/icon-512.png"];
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(SHELL_ROUTES.map((url) => cache.add(url)))
+    )
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  // Never cache API endpoints or Next.js RSC flight/data mutations
+  if (url.pathname.startsWith("/api/")) return;
+
+  // Cache-first for immutable Next build assets, icons, and product photos
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/products/") ||
+    url.pathname.startsWith("/uploads/")
+  ) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req)
+          .then((res) => {
+            if (res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => Response.error());
+      })
+    );
+    return;
+  }
+
+  // Network-first for app pages/navigations so online data is fresh, falling back to cached shell offline
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const exact = await caches.match(req);
+          if (exact) return exact;
+          const fallback = (await caches.match("/pos")) || (await caches.match("/login"));
+          return fallback ?? Response.error();
+        })
+    );
+  }
+});

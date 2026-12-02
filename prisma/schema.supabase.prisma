@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String          @id @default(cuid())
+  name         String
+  email        String          @unique
+  passwordHash String
+  role         String          @default("CASHIER") // ADMIN | MANAGER | CASHIER | BARISTA
+  phone        String?
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  orders       Order[]
+  movements    StockMovement[]
+  expenses     Expense[]
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  icon      String    @default("Coffee")
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id                String          @id @default(cuid())
+  name              String
+  sku               String?         @unique
+  description       String?
+  price             Int
+  largePrice        Int?
+  cost              Int             @default(0)
+  image             String?
+  categoryId        String
+  category          Category        @relation(fields: [categoryId], references: [id])
+  stock             Int             @default(0)
+  lowStockThreshold Int             @default(10)
+  trackStock        Boolean         @default(true)
+  isAvailable       Boolean         @default(true)
+  hasOptions        Boolean         @default(false) // drink customization: temp/size/sugar
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  orderItems        OrderItem[]
+  movements         StockMovement[]
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?  @unique
+  email     String?
+  points    Int      @default(0)
+  notes     String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  code          String      @unique
+  customerId    String?
+  customer      Customer?   @relation(fields: [customerId], references: [id])
+  cashierId     String
+  cashier       User        @relation(fields: [cashierId], references: [id])
+  orderType     String      @default("DINE_IN") // DINE_IN | TAKE_AWAY
+  subtotal      Int
+  discount      Int         @default(0)
+  tax           Int         @default(0)
+  service       Int         @default(0)
+  total         Int
+  paymentMethod String // CASH | QRIS | DEBIT | TRANSFER
+  amountPaid    Int
+  change        Int         @default(0)
+  status        String      @default("PAID") // PAID | VOID
+  note          String?
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
+
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  price     Int
+  quantity  Int
+  options   String?
+  note      String?
+  subtotal  Int
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type      String // IN | OUT | ADJUST | SALE | VOID
+  quantity  Int
+  note      String?
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  title     String
+  category  String
+  amount    Int
+  date      DateTime @default(now())
+  note      String?
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
