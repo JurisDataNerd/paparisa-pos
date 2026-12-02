@@ -8,6 +8,9 @@
     "start": "next start",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
+    "db:export-sql": "tsx prisma/export-supabase-sql.ts",
+    "db:use-supabase": "cp prisma/schema.supabase.prisma prisma/schema.prisma && prisma generate",
+    "db:use-sqlite": "cp prisma/schema.sqlite.prisma prisma/schema.prisma && prisma generate",
     "db:migrate-supabase": "tsx prisma/migrate-sqlite-to-pg.ts",
     "setup": "prisma db push && prisma db seed",
     "postinstall": "prisma generate"

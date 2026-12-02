@@ -13,7 +13,7 @@ export async function saveUploadedImage(file: File, prefix = "img"): Promise<str
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const bucket = process.env.SUPABASE_STORAGE_BUCKET || "paparisa-media";
 
-  if (supabaseUrl && serviceKey) {
+  if (supabaseUrl && serviceKey && !serviceKey.startsWith("[")) {
     const objectPath = `${prefix}/${filename}`;
     const res = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${objectPath}`, {
       method: "POST",

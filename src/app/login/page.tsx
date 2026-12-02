@@ -35,7 +35,7 @@ export default function LoginPage() {
             <Logo variant="full" className="h-12 w-auto" />
             <p className="text-xs text-stone-500 flex items-center gap-1"><MapPin className="size-3" />Banda Neira, Maluku</p>
           </div>
-          <h2 className="text-2xl font-extrabold text-forest-900">Masuk ke POS</h2>
+          <h2 className="text-2xl font-extrabold text-forest-900">Selamat Datang!</h2>
           <p className="text-sm text-stone-500 mt-1">Gunakan akun karyawan Anda untuk memulai shift.</p>
 
           <form action={action} className="mt-8 space-y-4">
