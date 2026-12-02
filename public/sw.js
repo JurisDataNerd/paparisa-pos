@@ -15,7 +15,14 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(SHELL_ROUTES.map((url) => cache.add(url)))
+      Promise.allSettled(
+        SHELL_ROUTES.map(async (url) => {
+          const res = await fetch(url);
+          if (res.ok && !res.redirected) {
+            await cache.put(url, res);
+          }
+        })
+      )
     )
   );
 });
@@ -73,7 +80,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !res.redirected) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
