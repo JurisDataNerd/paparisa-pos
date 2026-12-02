@@ -15,14 +15,18 @@ export async function saveUploadedImage(file: File, prefix = "img"): Promise<str
 
   if (supabaseUrl && serviceKey && !serviceKey.startsWith("[")) {
     const objectPath = `${prefix}/${filename}`;
+    const headers: Record<string, string> = {
+      apikey: serviceKey,
+      "Content-Type": file.type || "application/octet-stream",
+      "x-upsert": "true",
+    };
+    // Legacy service_role JWTs use Authorization: Bearer; new sb_secret_ keys only use apikey
+    if (!serviceKey.startsWith("sb_secret_")) {
+      headers.Authorization = `Bearer ${serviceKey}`;
+    }
     const res = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${objectPath}`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${serviceKey}`,
-        apikey: serviceKey,
-        "Content-Type": file.type || "application/octet-stream",
-        "x-upsert": "true",
-      },
+      headers,
       body: new Uint8Array(buffer),
     });
     if (!res.ok) {
