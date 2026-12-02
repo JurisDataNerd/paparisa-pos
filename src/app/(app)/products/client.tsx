@@ -103,7 +103,7 @@ export function ProductsClient({ products, categories }: { products: Prod[]; cat
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
-      <PageHeader title="Products" subtitle={`${products.length} total produk · ${products.filter((p) => p.isAvailable).length} aktif`}
+      <PageHeader title="Produk" subtitle={`${products.length} total produk · ${products.filter((p) => p.isAvailable).length} aktif`}
         actions={<button onClick={() => openModal()} className="btn-primary"><Plus className="size-4" />Tambah Produk</button>} />
 
       <div className="card overflow-hidden">
@@ -145,7 +145,7 @@ export function ProductsClient({ products, categories }: { products: Prod[]; cat
                       <p className="font-bold text-forest-900">{rupiah(p.price)}</p>
                       {p.hasOptions && (
                         <p className="text-[11px] text-teal-700 font-semibold">
-                          Large: {rupiah(p.largePrice ?? p.price + 5000)}
+                          Besar: {rupiah(p.largePrice ?? p.price + 5000)}
                         </p>
                       )}
                     </td>
@@ -185,17 +185,17 @@ export function ProductsClient({ products, categories }: { products: Prod[]; cat
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
-            <div><label className="label">{hasOptions ? "Harga Regular (Rp)" : "Harga Jual (Rp)"}</label><input type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} className="input" required /></div>
+            <div><label className="label">{hasOptions ? "Harga Reguler (Rp)" : "Harga Jual (Rp)"}</label><input type="number" min={0} value={price} onChange={(e) => setPrice(e.target.value)} className="input" required /></div>
             <div><label className="label">Harga Modal (Rp)</label><input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} className="input" /></div>
           </div>
           {hasOptions && (
             <div className="rounded-xl bg-teal-50/60 border border-teal-100 p-3.5 grid sm:grid-cols-2 gap-3 items-center">
               <div>
-                <p className="text-xs font-bold text-teal-800">Ukuran Gelas Regular / Large</p>
-                <p className="text-[11px] text-stone-500 mt-0.5">Kosongkan Harga Large untuk otomatis +Rp5.000 dari harga Regular.</p>
+                <p className="text-xs font-bold text-teal-800">Ukuran Gelas Reguler / Besar</p>
+                <p className="text-[11px] text-stone-500 mt-0.5">Kosongkan Harga Besar untuk otomatis +Rp5.000 dari harga Reguler.</p>
               </div>
               <div>
-                <label className="label">Harga Large (Rp)</label>
+                <label className="label">Harga Besar (Rp)</label>
                 <input type="number" min={0} value={largePrice} onChange={(e) => setLargePrice(e.target.value)} className="input" placeholder={price ? String(Number(price) + 5000) : "33000"} />
               </div>
             </div>

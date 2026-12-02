@@ -83,7 +83,7 @@ export function CategoriesClient({ categories }: { categories: CategoryRow[] }) 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
       <PageHeader
-        title="Categories"
+        title="Kategori"
         subtitle={`${categories.length} kategori · ${totalProducts} produk`}
         actions={<button className="btn-primary" onClick={openCreate}><Plus className="size-4" /> Tambah Kategori</button>}
       />

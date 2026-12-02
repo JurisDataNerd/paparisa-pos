@@ -1,5 +1,15 @@
-const CACHE_NAME = "paparisa-pos-v3";
-const SHELL_ROUTES = ["/pos", "/orders", "/customers", "/dashboard", "/login", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE_NAME = "paparisa-pos-v4";
+const SHELL_ROUTES = [
+  "/pos",
+  "/orders",
+  "/customers",
+  "/dashboard",
+  "/login",
+  "/logo-paparisa.png",
+  "/logo-paparisa-1.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -37,7 +47,9 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/products/") ||
-    url.pathname.startsWith("/uploads/")
+    url.pathname.startsWith("/uploads/") ||
+    url.pathname.startsWith("/logo-paparisa") ||
+    url.pathname === "/favicon.ico"
   ) {
     event.respondWith(
       caches.match(req).then((cached) => {

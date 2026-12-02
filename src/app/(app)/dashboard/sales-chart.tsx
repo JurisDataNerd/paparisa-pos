@@ -14,7 +14,7 @@ export function SalesChart({ data, weekTotal }: { data: Point[]; weekTotal: numb
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
-          <h3 className="font-bold text-forest-900">Sales Overview</h3>
+          <h3 className="font-bold text-forest-900">Ringkasan Penjualan</h3>
           <p className="text-xs text-stone-500">Total {range} hari: <b className="text-forest-800">{rupiah(range === 7 ? weekTotal : total)}</b></p>
         </div>
         <div className="flex rounded-xl bg-cream-100 p-1" role="tablist">

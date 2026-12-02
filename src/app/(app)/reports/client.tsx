@@ -42,7 +42,7 @@ export function ReportsClient({ mode, period, years, series, byMethod, byCategor
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
       <PageHeader
-        title="Reports"
+        title="Laporan"
         subtitle={mode === "year" ? `Laporan keuangan & penjualan tahunan (${period}).` : `Laporan keuangan & penjualan bulanan (${period}).`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -65,7 +65,7 @@ export function ReportsClient({ mode, period, years, series, byMethod, byCategor
               </select>
             )}
 
-            <button onClick={exportCsv} className="btn-outline"><Download className="size-4" />Export CSV</button>
+            <button onClick={exportCsv} className="btn-outline"><Download className="size-4" />Ekspor CSV</button>
           </div>
         }
       />

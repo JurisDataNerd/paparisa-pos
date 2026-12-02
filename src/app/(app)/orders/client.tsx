@@ -17,7 +17,7 @@ type SimpleProduct = { id: string; name: string; price: number; largePrice: numb
 type EditLine = { productId: string; quantity: number; size: "Regular" | "Large"; note: string };
 
 const VOID_REASONS = ["Pelanggan batal pesan", "Salah input kasir", "Stok bahan habis", "Pesanan ganda", "Ganti metode pembayaran"];
-const EDIT_REASONS = ["Pelanggan ganti menu", "Tambah / kurangi item", "Ganti ukuran Regular/Large", "Ganti Dine In / Take Away", "Salah input kasir"];
+const EDIT_REASONS = ["Pelanggan ganti menu", "Tambah / kurangi item", "Ganti ukuran Reguler/Besar", "Ganti Makan di Tempat / Bawa Pulang", "Salah input kasir"];
 
 export function OrdersClient({ orders, products, settings, canVoid, initialQuery }: {
   orders: OrderRow[]; products: SimpleProduct[]; settings: StoreSettings; canVoid: boolean; initialQuery: string;
@@ -62,7 +62,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
       o.items.map((it) => ({
         productId: it.productId,
         quantity: it.quantity,
-        size: it.options?.includes("Large") ? "Large" : "Regular",
+        size: it.options?.includes("Large") || it.options?.includes("Besar") ? "Large" : "Regular",
         note: it.note ?? "",
       }))
     );
@@ -121,7 +121,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-5">
-      <PageHeader title="Orders" subtitle="Riwayat transaksi, ganti menu pesanan, pembatalan (void), dan cetak ulang struk." />
+      <PageHeader title="Pesanan" subtitle="Riwayat transaksi, ganti menu pesanan, pembatalan, dan cetak ulang struk." />
 
       {pendingOrders.length > 0 && (
         <div className="card border-amber-200 bg-amber-50/60 p-4 space-y-3">
@@ -168,8 +168,8 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
           </select>
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="input sm:w-40">
             <option value="ALL">Semua Status</option>
-            <option value="PAID">Paid</option>
-            <option value="VOID">Void</option>
+            <option value="PAID">Lunas</option>
+            <option value="VOID">Dibatalkan</option>
           </select>
         </div>
 
@@ -184,7 +184,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-forest-900 truncate">{o.code}</p>
-                      <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : "bg-red-50 text-red-600")}>{o.status}</span>
+                      <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : "bg-red-50 text-red-600")}>{o.status === "PAID" ? "Lunas" : "Dibatalkan"}</span>
                     </div>
                     <p className="text-xs text-stone-500 mt-0.5 truncate">
                       {fmtDateTime(o.createdAt)} · {o.cashier}{o.customer ? ` · ${o.customer}` : ""}
@@ -214,7 +214,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                       <td className="td">
                         <p className="font-bold text-forest-900 whitespace-nowrap">{o.code}</p>
                         <p className="text-xs text-stone-500">
-                          {o.items.reduce((a, b) => a + b.quantity, 0)} item · {o.orderType === "TAKE_AWAY" ? "Take Away" : "Dine In"}
+                          {o.items.reduce((a, b) => a + b.quantity, 0)} item · {o.orderType === "TAKE_AWAY" ? "Bawa Pulang" : "Makan di Tempat"}
                           {o.note?.includes("[EDIT:") && <span className="ml-1.5 text-ocean-600 font-semibold">· Diubah</span>}
                         </p>
                       </td>
@@ -226,7 +226,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                       <td className="td"><span className="chip bg-teal-50 text-teal-700">{PAYMENT_LABEL[o.paymentMethod]}</span></td>
                       <td className="td">
                         <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : "bg-red-50 text-red-600")}>
-                          {o.status}
+                          {o.status === "PAID" ? "Lunas" : "Dibatalkan"}
                         </span>
                       </td>
                       <td className="td text-right font-bold text-forest-900 whitespace-nowrap">{rupiah(o.total)}</td>
@@ -265,7 +265,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                 <button onClick={() => openEdit(selected)} className="btn-teal"><ArrowLeftRight className="size-4" />Ganti Menu</button>
               )}
               {canVoid && selected.status === "PAID" && (
-                <button onClick={() => { setVoiding(selected); setVoidReason(VOID_REASONS[0]); }} className="btn-outline text-red-600 border-red-200 hover:bg-red-50"><Ban className="size-4" />Cancel</button>
+                <button onClick={() => { setVoiding(selected); setVoidReason(VOID_REASONS[0]); }} className="btn-outline text-red-600 border-red-200 hover:bg-red-50"><Ban className="size-4" />Batalkan</button>
               )}
             </div>
           </div>
@@ -280,8 +280,8 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
               <div>
                 <label className="label">Tipe Pesanan</label>
                 <select value={editType} onChange={(e) => setEditType(e.target.value as "DINE_IN" | "TAKE_AWAY")} className="input">
-                  <option value="DINE_IN">Dine In</option>
-                  <option value="TAKE_AWAY">Take Away</option>
+                  <option value="DINE_IN">Makan di Tempat</option>
+                  <option value="TAKE_AWAY">Bawa Pulang</option>
                 </select>
               </div>
               <div>
@@ -314,8 +314,8 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                         onChange={(e) => setEditLines((ls) => ls.map((x, i) => (i === idx ? { ...x, size: e.target.value as "Regular" | "Large" } : x)))}
                         className="input w-28"
                       >
-                        <option value="Regular">Regular</option>
-                        <option value="Large">Large</option>
+                        <option value="Regular">Reguler</option>
+                        <option value="Large">Besar</option>
                       </select>
                     )}
                     <div className="flex items-center gap-1 bg-white rounded-xl border border-cream-200 p-1">

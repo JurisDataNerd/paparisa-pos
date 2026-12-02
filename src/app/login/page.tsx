@@ -16,12 +16,11 @@ export default function LoginPage() {
           <path fill="currentColor" d="M0 120c80 0 80-30 160-30s80 30 160 30 80-30 160-30 80 30 160 30 80-30 160-30v110H0z" />
           <path fill="#0c4a4e" d="M0 160c80 0 80-25 160-25s80 25 160 25 80-25 160-25 80 25 160 25 80-25 160-25v65H0z" />
         </svg>
-        <div className="relative flex items-center gap-3">
-          <Logo className="size-12" />
-          <div>
-            <p className="font-extrabold text-xl tracking-tight">PAPARISA COFFEE</p>
-            <p className="text-forest-200 text-sm flex items-center gap-1"><MapPin className="size-3.5" /> Banda Neira, Maluku</p>
+        <div className="relative flex flex-col items-start gap-3">
+          <div className="inline-flex items-center rounded-2xl bg-white/95 px-4 py-2.5 shadow-sm">
+            <Logo variant="full" className="h-12 w-auto" />
           </div>
+          <p className="text-forest-200 text-sm flex items-center gap-1.5 pl-1"><MapPin className="size-3.5" /> Banda Neira, Maluku</p>
         </div>
         <div className="relative max-w-md">
           <h1 className="text-4xl font-extrabold leading-tight">Kopi dari jantung<br />Kepulauan Rempah.</h1>
@@ -32,12 +31,9 @@ export default function LoginPage() {
 
       <section className="flex items-center justify-center p-6 sm:p-12 bg-cream-100">
         <div className="w-full max-w-sm">
-          <div className="lg:hidden flex items-center gap-3 mb-10">
-            <Logo className="size-11" />
-            <div>
-              <p className="font-extrabold tracking-tight text-forest-900">PAPARISA COFFEE</p>
-              <p className="text-xs text-stone-500">Banda Neira, Maluku</p>
-            </div>
+          <div className="lg:hidden flex flex-col items-start gap-1.5 mb-8">
+            <Logo variant="full" className="h-12 w-auto" />
+            <p className="text-xs text-stone-500 flex items-center gap-1"><MapPin className="size-3" />Banda Neira, Maluku</p>
           </div>
           <h2 className="text-2xl font-extrabold text-forest-900">Masuk ke POS</h2>
           <p className="text-sm text-stone-500 mt-1">Gunakan akun karyawan Anda untuk memulai shift.</p>

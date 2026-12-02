@@ -348,22 +348,22 @@ function CartPanel(props: {
         <div className="flex items-center gap-3">
           <Avatar name={props.cashier.name} className="size-10 text-sm" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] text-stone-500">{ROLE_LABEL[props.cashier.role]} on duty</p>
+            <p className="text-[11px] text-stone-500">{ROLE_LABEL[props.cashier.role]} bertugas</p>
             <p className="text-sm font-bold text-forest-900 truncate">{props.cashier.name}</p>
           </div>
-          {cart.length > 0 && <button onClick={props.onClear} className="btn-ghost h-9 px-3 text-red-600 hover:bg-red-50 text-xs"><Trash2 className="size-4" />Clear</button>}
+          {cart.length > 0 && <button onClick={props.onClear} className="btn-ghost h-9 px-3 text-red-600 hover:bg-red-50 text-xs"><Trash2 className="size-4" />Hapus</button>}
         </div>
         <div className="grid grid-cols-2 rounded-xl bg-cream-100 p-1">
           {(["DINE_IN", "TAKE_AWAY"] as const).map((t) => (
             <button key={t} onClick={() => props.setOrderType(t)} aria-pressed={props.orderType === t}
               className={cn("h-9 rounded-lg text-xs font-bold transition cursor-pointer", props.orderType === t ? "bg-white text-forest-800 shadow-sm" : "text-stone-500 hover:text-forest-700")}>
-              {t === "DINE_IN" ? "Dine In" : "Take Away"}
+              {t === "DINE_IN" ? "Makan di Tempat" : "Bawa Pulang"}
             </button>
           ))}
         </div>
         <button onClick={props.onCustomer} className="w-full flex items-center gap-2.5 rounded-xl border border-dashed border-cream-300 hover:border-teal-500 hover:bg-teal-50/40 px-3 h-10 text-left transition cursor-pointer">
           {props.customer ? <User className="size-4 text-teal-600" /> : <UserPlus className="size-4 text-teal-600" />}
-          <span className="flex-1 min-w-0 text-sm truncate">{props.customer ? <><b className="text-forest-900">{props.customer.name}</b> <span className="text-xs text-stone-500">· {props.customer.points} poin</span></> : <span className="text-stone-500">Pilih member (opsional)</span>}</span>
+          <span className="flex-1 min-w-0 text-sm truncate">{props.customer ? <><b className="text-forest-900">{props.customer.name}</b> <span className="text-xs text-stone-500">· {props.customer.points} poin</span></> : <span className="text-stone-500">Pilih pelanggan (opsional)</span>}</span>
           <ChevronDown className="size-4 text-stone-400" />
         </button>
         <input
@@ -377,7 +377,7 @@ function CartPanel(props: {
       </div>
 
       <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">
-        <h2 className="text-lg font-extrabold text-forest-900">Current Sale</h2>
+        <h2 className="text-lg font-extrabold text-forest-900">Pesanan Saat Ini</h2>
         <span className="text-xs font-semibold text-stone-500">{props.itemCount} item</span>
       </div>
 
@@ -401,7 +401,7 @@ function CartPanel(props: {
                   {it.options && <button onClick={() => props.onEdit(it)} className="text-[11px] text-teal-700 hover:underline cursor-pointer">{optionLabel(it.options)}</button>}
                   <div className="flex items-center gap-1.5 mt-1">
                     <button onClick={() => props.onNote(it)} className={cn("chip cursor-pointer transition max-w-full", it.note ? "bg-coffee-50 text-coffee-700" : "bg-cream-100 text-stone-500 hover:bg-cream-200")}>
-                      <NotebookPen className="size-3 shrink-0" /><span className="truncate max-w-[140px]">{it.note || "Notes"}</span>
+                      <NotebookPen className="size-3 shrink-0" /><span className="truncate max-w-[140px]">{it.note || "Catatan"}</span>
                     </button>
                   </div>
                   <div className="flex items-center justify-between mt-2">
@@ -433,14 +433,14 @@ function CartPanel(props: {
           </button>
           <span className={cn("font-semibold", totals.discount > 0 && "text-red-600")}>{totals.discount > 0 ? "-" : ""}{rupiah(totals.discount)}</span>
         </div>
-        {settings.serviceRate > 0 && <div className="flex justify-between text-sm"><span className="text-stone-500">Service ({settings.serviceRate}%)</span><span className="font-semibold">{rupiah(totals.service)}</span></div>}
+        {settings.serviceRate > 0 && <div className="flex justify-between text-sm"><span className="text-stone-500">Layanan ({settings.serviceRate}%)</span><span className="font-semibold">{rupiah(totals.service)}</span></div>}
         {settings.taxRate > 0 && <div className="flex justify-between text-sm"><span className="text-stone-500">Pajak ({settings.taxRate}%)</span><span className="font-semibold">{rupiah(totals.tax)}</span></div>}
         <div className="border-t border-dashed border-cream-300 pt-2 flex justify-between items-baseline">
-          <span className="font-bold text-forest-900">Grand Total</span>
+          <span className="font-bold text-forest-900">Total Akhir</span>
           <span className="text-2xl font-extrabold text-forest-900">{rupiah(totals.total)}</span>
         </div>
         <button onClick={props.onCheckout} disabled={!cart.length} className="btn-coffee w-full h-14 text-base rounded-2xl mt-1 shadow-md">
-          <ReceiptText className="size-5" />Checkout · Pay
+          <ReceiptText className="size-5" />Bayar Sekarang
         </button>
       </div>
     </>
@@ -497,7 +497,7 @@ function CustomizeModal({ product, edit, onClose, onAdd }: { product: Product; e
           <button onClick={() => setQty(qty + 1)} aria-label="Tambah" className="grid place-items-center size-10 rounded-lg bg-forest-700 text-white cursor-pointer"><Plus className="size-4" /></button>
         </div>
         <button onClick={() => onAdd(opts, qty, note)} className="btn-coffee flex-1 h-12 text-base">
-          {edit ? "Simpan Perubahan" : "Add to Billing"} · {rupiah(unit * qty)}
+          {edit ? "Simpan Perubahan" : "Tambah ke Pesanan"} · {rupiah(unit * qty)}
         </button>
       </div>
     </Modal>
@@ -508,7 +508,7 @@ function CustomizeModal({ product, edit, onClose, onAdd }: { product: Product; e
 function NoteModal({ item, onClose, onSave }: { item: CartItem | null; onClose: () => void; onSave: (n: string) => void }) {
   const [note, setNote] = useState("");
   useEffect(() => setNote(item?.note ?? ""), [item]);
-  const presets = ["Less ice", "Extra shot", "Tanpa gula", "Bungkus terpisah", "Pedas"];
+  const presets = ["Sedikit es", "Ekstra shot", "Tanpa gula", "Bungkus terpisah", "Pedas"];
   return (
     <Modal open={!!item} onClose={onClose} title="Catatan item" subtitle={item?.name} size="sm"
       footer={<><button className="btn-outline" onClick={onClose}>Batal</button><button className="btn-primary" onClick={() => onSave(note.trim())}>Simpan</button></>}>
@@ -718,18 +718,18 @@ function CheckoutModal({ cart, totals, settings, customer, guestName, orderType,
   };
 
   return (
-    <Modal open onClose={() => !pending && onClose()} title="Checkout" subtitle={`${orderType === "TAKE_AWAY" ? "Take Away" : "Dine In"}${customer ? ` · ${customer.name}` : guestName.trim() ? ` · a.n. ${guestName.trim()}` : ""}`} size="xl"
+    <Modal open onClose={() => !pending && onClose()} title="Pembayaran" subtitle={`${orderType === "TAKE_AWAY" ? "Bawa Pulang" : "Makan di Tempat"}${customer ? ` · ${customer.name}` : guestName.trim() ? ` · a.n. ${guestName.trim()}` : ""}`} size="xl"
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2 w-full">
           <button type="button" onClick={onClose} disabled={pending} className="btn-outline h-12 px-5">Batal</button>
           <button onClick={confirm} disabled={pending || short} className="btn-primary flex-1 sm:flex-none sm:min-w-[260px] h-12 text-base rounded-xl">
-            {pending ? <><Loader2 className="size-5 animate-spin" />Memproses…</> : <><Check className="size-5" />Confirm Payment · {rupiah(totals.total)}</>}
+            {pending ? <><Loader2 className="size-5 animate-spin" />Memproses…</> : <><Check className="size-5" />Konfirmasi Pembayaran · {rupiah(totals.total)}</>}
           </button>
         </div>
       }>
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2">
-          <h3 className="text-sm font-bold text-forest-900 mb-2">Order Summary</h3>
+          <h3 className="text-sm font-bold text-forest-900 mb-2">Ringkasan Pesanan</h3>
           <ul className="rounded-2xl border border-cream-200 divide-y divide-cream-100 max-h-64 overflow-y-auto">
             {cart.map((c) => (
               <li key={c.key} className="flex gap-3 p-3">
@@ -744,16 +744,16 @@ function CheckoutModal({ cart, totals, settings, customer, guestName, orderType,
           </ul>
           <div className="mt-4 space-y-1.5 text-sm">
             <div className="flex justify-between"><span className="text-stone-500">Subtotal</span><span>{rupiah(totals.subtotal)}</span></div>
-            <div className="flex justify-between"><span className="text-stone-500">Discount</span><span className="text-red-600">-{rupiah(totals.discount)}</span></div>
-            {settings.serviceRate > 0 && <div className="flex justify-between"><span className="text-stone-500">Service ({settings.serviceRate}%)</span><span>{rupiah(totals.service)}</span></div>}
-            <div className="flex justify-between"><span className="text-stone-500">Tax ({settings.taxRate}%)</span><span>{rupiah(totals.tax)}</span></div>
+            <div className="flex justify-between"><span className="text-stone-500">Diskon</span><span className="text-red-600">-{rupiah(totals.discount)}</span></div>
+            {settings.serviceRate > 0 && <div className="flex justify-between"><span className="text-stone-500">Layanan ({settings.serviceRate}%)</span><span>{rupiah(totals.service)}</span></div>}
+            <div className="flex justify-between"><span className="text-stone-500">Pajak ({settings.taxRate}%)</span><span>{rupiah(totals.tax)}</span></div>
             <div className="flex justify-between items-baseline pt-2 border-t border-dashed border-cream-300"><span className="font-bold">Total</span><span className="text-2xl font-extrabold text-forest-900">{rupiah(totals.total)}</span></div>
           </div>
         </div>
 
         <div className="lg:col-span-3 space-y-5">
           <div>
-            <h3 className="text-sm font-bold text-forest-900 mb-2">Payment Method</h3>
+            <h3 className="text-sm font-bold text-forest-900 mb-2">Metode Pembayaran</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {enabledMethods.map((m) => {
                 const I = METHOD_ICON[m]; const active = method === m;
@@ -770,7 +770,7 @@ function CheckoutModal({ cart, totals, settings, customer, guestName, orderType,
 
           {method === "CASH" ? (
             <div>
-              <label htmlFor="received" className="text-sm font-bold text-forest-900 mb-2 block">Amount Received</label>
+              <label htmlFor="received" className="text-sm font-bold text-forest-900 mb-2 block">Uang Diterima</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-stone-400">Rp</span>
                 <input id="received" type="number" inputMode="numeric" min={0} value={received} onChange={(e) => setReceived(e.target.value)} autoFocus
@@ -782,7 +782,7 @@ function CheckoutModal({ cart, totals, settings, customer, guestName, orderType,
                 ))}
               </div>
               <div className={cn("mt-4 rounded-2xl p-4 flex justify-between items-center", short ? "bg-red-50" : "bg-forest-50")}>
-                <span className={cn("text-sm font-semibold", short ? "text-red-700" : "text-forest-700")}>{short ? "Kurang" : "Change"}</span>
+                <span className={cn("text-sm font-semibold", short ? "text-red-700" : "text-forest-700")}>{short ? "Kurang" : "Kembalian"}</span>
                 <span className={cn("text-2xl font-extrabold", short ? "text-red-700" : "text-forest-800")}>{rupiah(Math.abs(change))}</span>
               </div>
             </div>

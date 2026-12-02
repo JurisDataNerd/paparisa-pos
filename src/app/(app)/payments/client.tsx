@@ -65,15 +65,15 @@ export function PaymentsClient({ settings, summary }: { settings: StoreSettings;
   };
 
   const methods = [
-    { key: "CASH", label: "Tunai (Cash)", desc: "Pembayaran uang tunai di meja kasir", icon: Banknote, checked: payCash, set: setPayCash },
+    { key: "CASH", label: "Tunai", desc: "Pembayaran uang tunai di meja kasir", icon: Banknote, checked: payCash, set: setPayCash },
     { key: "QRIS", label: "QRIS", desc: "Scan QRIS statis/dinamis di kasir & menu QR", icon: QrCode, checked: payQris, set: setPayQris },
     { key: "DEBIT", label: "Kartu Debit / EDC", desc: "Gesek atau tap kartu di mesin EDC", icon: CreditCard, checked: payDebit, set: setPayDebit },
-    { key: "TRANSFER", label: "Transfer Bank", desc: "Transfer ke rekening settlement toko", icon: Landmark, checked: payTransfer, set: setPayTransfer },
+    { key: "TRANSFER", label: "Transfer Bank", desc: "Transfer ke rekening tujuan toko", icon: Landmark, checked: payTransfer, set: setPayTransfer },
   ];
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
-      <PageHeader title="Payment & Pendanaan" subtitle="Atur metode pembayaran aktif, QRIS toko, rekening settlement, dan modal kas operasional." />
+      <PageHeader title="Pembayaran & Pendanaan" subtitle="Atur metode pembayaran aktif, QRIS toko, rekening tujuan, dan modal kas operasional." />
 
       {/* Ringkasan Pendanaan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -183,12 +183,12 @@ export function PaymentsClient({ settings, summary }: { settings: StoreSettings;
               </div>
             </div>
             <div>
-              <label className="label">Modal Kas Awal Shift / Cash Float (Rp)</label>
+              <label className="label">Modal Kas Awal Shift (Rp)</label>
               <input type="number" min={0} step="10000" value={openingCashFloat} onChange={(e) => setOpeningCashFloat(e.target.value)} className="input" />
               <p className="text-[11px] text-stone-400 mt-1">Saldo uang tunai awal di laci kasir untuk kembalian harian.</p>
             </div>
             <div className="pt-3 border-t border-cream-200 flex justify-end">
-              <button className="btn-primary h-11 px-6" disabled={pending}>{pending ? <Spinner /> : <Save className="size-4" />}Simpan Pengaturan Payment</button>
+              <button className="btn-primary h-11 px-6" disabled={pending}>{pending ? <Spinner /> : <Save className="size-4" />}Simpan Pengaturan Pembayaran</button>
             </div>
           </div>
         </div>

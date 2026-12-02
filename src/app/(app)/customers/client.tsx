@@ -63,7 +63,7 @@ export function CustomersClient({ customers, canDelete, initialQuery }: { custom
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
-      <PageHeader title="Customers" subtitle={`${customers.length} pelanggan terdaftar.`}
+      <PageHeader title="Pelanggan" subtitle={`${customers.length} pelanggan terdaftar.`}
         actions={<button onClick={() => openModal()} className="btn-primary"><Plus className="size-4" />Tambah Pelanggan</button>} />
 
       <div className="card overflow-hidden">
@@ -79,7 +79,7 @@ export function CustomersClient({ customers, canDelete, initialQuery }: { custom
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-cream-50 border-b border-cream-200">
-                <tr><th className="th">Pelanggan</th><th className="th">Kontak</th><th className="th text-center">Poin</th><th className="th text-center">Order</th><th className="th text-right">Total Belanja</th><th className="th hidden xl:table-cell">Bergabung</th><th className="th text-right">Aksi</th></tr>
+                <tr><th className="th">Pelanggan</th><th className="th">Kontak</th><th className="th text-center">Poin</th><th className="th text-center">Pesanan</th><th className="th text-right">Total Belanja</th><th className="th hidden xl:table-cell">Bergabung</th><th className="th text-right">Aksi</th></tr>
               </thead>
               <tbody>
                 {filtered.map((c) => (

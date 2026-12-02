@@ -62,14 +62,14 @@ export function EmployeesClient({ employees, currentUserId }: { employees: Emp[]
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
-      <PageHeader title="Employees" subtitle="Kelola akun kasir, barista, manager, dan administrator."
+      <PageHeader title="Karyawan" subtitle="Kelola akun kasir, barista, manajer, dan administrator."
         actions={<button onClick={() => openModal()} className="btn-primary"><Plus className="size-4" />Tambah Karyawan</button>} />
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-cream-50 border-b border-cream-200">
-              <tr><th className="th">Karyawan</th><th className="th hidden xl:table-cell">Kontak</th><th className="th">Role</th><th className="th text-center">Transaksi</th><th className="th text-center">Aktif</th><th className="th text-right">Aksi</th></tr>
+              <tr><th className="th">Karyawan</th><th className="th hidden xl:table-cell">Kontak</th><th className="th">Jabatan</th><th className="th text-center">Transaksi</th><th className="th text-center">Aktif</th><th className="th text-right">Aksi</th></tr>
             </thead>
             <tbody>
               {employees.map((e) => (
@@ -104,10 +104,10 @@ export function EmployeesClient({ employees, currentUserId }: { employees: Emp[]
           <div className="grid grid-cols-2 gap-3">
             <div><label className="label">No. HP</label><input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" /></div>
             <div>
-              <label className="label">Role</label>
+              <label className="label">Jabatan</label>
               <select value={role} onChange={(e) => setRole(e.target.value)} className="input">
                 <option value="ADMIN">Administrator</option>
-                <option value="MANAGER">Manager</option>
+                <option value="MANAGER">Manajer</option>
                 <option value="CASHIER">Kasir</option>
                 <option value="BARISTA">Barista</option>
               </select>

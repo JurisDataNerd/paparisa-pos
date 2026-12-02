@@ -93,10 +93,12 @@ export function MenuClient({ categories, products, settings }: { categories: Cat
       <header className="sticky top-0 z-30 bg-forest-800 text-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Logo className="size-10 shrink-0" />
+            <div className="rounded-xl bg-white/95 p-1 shadow-sm shrink-0">
+              <Logo className="size-9" />
+            </div>
             <div>
               <h1 className="font-extrabold tracking-tight leading-tight">{settings.storeName}</h1>
-              <p className="text-xs text-forest-200 flex items-center gap-1"><MapPin className="size-3" />Banda Neira · Self-Order Menu</p>
+              <p className="text-xs text-forest-200 flex items-center gap-1"><MapPin className="size-3" />Banda Neira · Menu Pesan Mandiri</p>
             </div>
           </div>
           {settings.defaultDiscountRate > 0 && <span className="chip bg-coffee-500 text-white">Promo -{settings.defaultDiscountRate}%</span>}
@@ -180,7 +182,7 @@ export function MenuClient({ categories, products, settings }: { categories: Cat
                 </div>
               </div>
             ))}
-            <div><label className="label">Catatan (opsional)</label><input value={custNote} onChange={(e) => setCustNote(e.target.value)} className="input" placeholder="mis. less ice, tanpa sedotan…" /></div>
+            <div><label className="label">Catatan (opsional)</label><input value={custNote} onChange={(e) => setCustNote(e.target.value)} className="input" placeholder="mis. sedikit es, tanpa sedotan…" /></div>
             <div className="flex items-center gap-3 pt-2">
               <div className="flex items-center gap-1 rounded-xl bg-cream-100 p-1">
                 <button onClick={() => setCustQty(Math.max(1, custQty - 1))} className="grid place-items-center size-9 rounded-lg bg-white cursor-pointer"><Minus className="size-4" /></button>
@@ -249,7 +251,7 @@ export function MenuClient({ categories, products, settings }: { categories: Cat
             {(["DINE_IN", "TAKE_AWAY"] as const).map((t) => (
               <button key={t} type="button" onClick={() => setOrderType(t)}
                 className={cn("h-9 rounded-lg text-xs font-bold transition cursor-pointer", orderType === t ? "bg-white text-forest-800 shadow-sm" : "text-stone-500")}>
-                {t === "DINE_IN" ? "Dine In (Makan di Sini)" : "Take Away (Bungkus)"}
+                {t === "DINE_IN" ? "Makan di Tempat" : "Bawa Pulang"}
               </button>
             ))}
           </div>
@@ -277,7 +279,7 @@ export function MenuClient({ categories, products, settings }: { categories: Cat
           <div className="rounded-xl bg-cream-50 p-3 space-y-1 text-sm">
             <div className="flex justify-between"><span className="text-stone-500">Subtotal</span><span>{rupiah(totals.subtotal)}</span></div>
             {totals.discount > 0 && <div className="flex justify-between text-red-600"><span>Diskon ({settings.defaultDiscountRate}%)</span><span>-{rupiah(totals.discount)}</span></div>}
-            {totals.service > 0 && <div className="flex justify-between"><span className="text-stone-500">Service ({settings.serviceRate}%)</span><span>{rupiah(totals.service)}</span></div>}
+            {totals.service > 0 && <div className="flex justify-between"><span className="text-stone-500">Biaya Layanan ({settings.serviceRate}%)</span><span>{rupiah(totals.service)}</span></div>}
             {totals.tax > 0 && <div className="flex justify-between"><span className="text-stone-500">Pajak ({settings.taxRate}%)</span><span>{rupiah(totals.tax)}</span></div>}
             <div className="flex justify-between font-extrabold text-base text-forest-900 pt-1 border-t border-dashed border-cream-300"><span>Total</span><span>{rupiah(totals.total)}</span></div>
           </div>

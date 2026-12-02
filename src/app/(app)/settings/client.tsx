@@ -32,7 +32,7 @@ export function SettingsClient({ settings }: { settings: StoreSettings }) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
-      <PageHeader title="Settings" subtitle="Konfigurasi identitas toko, diskon, pajak, service charge, dan struk." />
+      <PageHeader title="Pengaturan" subtitle="Konfigurasi identitas toko, diskon, pajak, biaya layanan, dan struk." />
 
       <div className="grid lg:grid-cols-5 gap-6">
         <form onSubmit={onSave} className="card p-6 lg:col-span-3 space-y-4">
@@ -41,7 +41,7 @@ export function SettingsClient({ settings }: { settings: StoreSettings }) {
           <div><label className="label">Telepon</label><input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" /></div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div><label className="label">Pajak (%)</label><input type="number" min={0} max={100} step="0.5" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className="input" /></div>
-            <div><label className="label">Service Charge (%)</label><input type="number" min={0} max={100} step="0.5" value={serviceRate} onChange={(e) => setServiceRate(e.target.value)} className="input" /></div>
+            <div><label className="label">Biaya Layanan (%)</label><input type="number" min={0} max={100} step="0.5" value={serviceRate} onChange={(e) => setServiceRate(e.target.value)} className="input" /></div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-cream-200">
             <div>
@@ -63,7 +63,7 @@ export function SettingsClient({ settings }: { settings: StoreSettings }) {
           <div className="card p-6">
             <p className="text-xs font-bold uppercase text-stone-400 mb-4">Pratinjau Header Struk</p>
             <div className="mx-auto max-w-[300px] rounded-2xl border border-dashed border-cream-300 p-5 font-mono text-xs text-stone-700 text-center">
-              <div className="flex justify-center mb-2"><Logo className="size-10" /></div>
+              <div className="flex justify-center mb-2"><Logo className="size-12" /></div>
               <p className="font-sans font-extrabold text-base text-black">{(storeName || "PAPARISA COFFEE").toUpperCase()}</p>
               <p>{address || "Banda Neira, Maluku"}</p>
               {phone && <p>Telp. {phone}</p>}
@@ -71,7 +71,7 @@ export function SettingsClient({ settings }: { settings: StoreSettings }) {
               <div className="flex justify-between"><span>Diskon Default</span><span>{defaultDiscountRate || 0}%</span></div>
               <div className="flex justify-between"><span>Maks. Diskon</span><span>{maxDiscountRate || 0}%</span></div>
               <div className="flex justify-between"><span>Pajak</span><span>{taxRate || 0}%</span></div>
-              <div className="flex justify-between"><span>Service</span><span>{serviceRate || 0}%</span></div>
+              <div className="flex justify-between"><span>Layanan</span><span>{serviceRate || 0}%</span></div>
               <div className="my-3 border-t border-dashed border-stone-300" />
               <p className="text-[11px]">{receiptFooter || "Terima kasih!"}</p>
             </div>

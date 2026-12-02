@@ -43,7 +43,7 @@ export function InventoryClient({ products, movements }: { products: InvProd[]; 
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
-      <PageHeader title="Inventory" subtitle="Pantau stok produk dan riwayat mutasi barang." />
+      <PageHeader title="Inventaris" subtitle="Pantau stok produk dan riwayat mutasi barang." />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="card p-5"><p className="text-xs font-semibold text-stone-500">Produk Terlacak</p><p className="text-2xl font-extrabold text-forest-900 mt-1">{products.length}</p></div>

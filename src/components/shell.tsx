@@ -70,12 +70,12 @@ function SidebarFooter({ user, collapsed }: { user: ShellUser; collapsed: boolea
 
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
-    <Link href="/dashboard" className={cn("flex items-center gap-3 px-5 h-16 shrink-0", collapsed && "justify-center px-0")}>
-      <Logo className="size-9 shrink-0" />
-      <div className={cn("leading-tight", collapsed && "hidden")}>
-        <p className="font-extrabold tracking-tight text-forest-900 text-sm">PAPARISA</p>
-        <p className="text-[10px] font-semibold tracking-[0.2em] text-coffee-500">COFFEE · BANDA</p>
-      </div>
+    <Link href="/dashboard" className={cn("flex items-center px-5 h-16 shrink-0", collapsed && "justify-center px-0")}>
+      {collapsed ? (
+        <Logo className="size-10 shrink-0" />
+      ) : (
+        <Logo variant="full" className="h-10 w-auto" />
+      )}
     </Link>
   );
 }

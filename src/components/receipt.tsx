@@ -19,7 +19,7 @@ export function ReceiptView({ r, settings }: { r: Receipt; settings: StoreSettin
   return (
     <div id="receipt-print" className="mx-auto w-full max-w-[320px] bg-white rounded-2xl border border-dashed border-cream-300 p-5 font-mono text-[12px] leading-relaxed text-stone-800">
       <div className="text-center">
-        <div className="flex justify-center mb-2"><Logo className="size-10" /></div>
+        <div className="flex justify-center mb-2"><Logo className="size-12" /></div>
         <p className="font-sans font-extrabold text-base tracking-tight text-black">{settings.storeName.toUpperCase()}</p>
         <p>{settings.address}</p>
         {settings.phone && <p>Telp. {settings.phone}</p>}

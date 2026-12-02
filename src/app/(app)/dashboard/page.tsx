@@ -77,22 +77,22 @@ export default async function DashboardPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-forest-900">Dashboard</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-forest-900">Dasbor</h1>
           <p className="text-sm text-stone-500 mt-1">Ringkasan operasional Paparisa Coffee hari ini.</p>
         </div>
         <Link href="/pos" className="btn-primary h-11"><ShoppingBag className="size-4" />Buka Kasir</Link>
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Indikator utama">
-        <Kpi title="Total Sales" value={rupiah(todaySales)} icon={Banknote} tone="bg-forest-50 text-forest-600"><Delta value={pctChange(todaySales, ySales)} /></Kpi>
-        <Kpi title="Total Orders" value={`${todayAgg._count} transaksi`} icon={ReceiptText} tone="bg-ocean-50 text-ocean-600"><Delta value={pctChange(todayAgg._count, yAgg._count)} /></Kpi>
-        <Kpi title="Total Products" value={`${activeProducts} aktif`} icon={Coffee} tone="bg-coffee-50 text-coffee-600">
+        <Kpi title="Penjualan Hari Ini" value={rupiah(todaySales)} icon={Banknote} tone="bg-forest-50 text-forest-600"><Delta value={pctChange(todaySales, ySales)} /></Kpi>
+        <Kpi title="Total Pesanan" value={`${todayAgg._count} transaksi`} icon={ReceiptText} tone="bg-ocean-50 text-ocean-600"><Delta value={pctChange(todayAgg._count, yAgg._count)} /></Kpi>
+        <Kpi title="Total Produk" value={`${activeProducts} aktif`} icon={Coffee} tone="bg-coffee-50 text-coffee-600">
           <span className="flex items-center gap-1.5 text-xs">
             <span className={cn("chip", unavailable ? "bg-amber-50 text-amber-700" : "bg-forest-50 text-forest-600")}><PackageX className="size-3.5" />{unavailable}</span>
             <span className="text-stone-500">tidak tersedia</span>
           </span>
         </Kpi>
-        <Kpi title="Average Order Value" value={rupiah(aov)} icon={TrendingUp} tone="bg-teal-50 text-teal-600"><Delta value={pctChange(aov, yAov)} /></Kpi>
+        <Kpi title="Rata-rata Transaksi" value={rupiah(aov)} icon={TrendingUp} tone="bg-teal-50 text-teal-600"><Delta value={pctChange(aov, yAov)} /></Kpi>
       </section>
 
       <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
         <div className="card p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-bold text-forest-900">Best-Selling Products</h3>
+              <h3 className="font-bold text-forest-900">Produk Terlaris</h3>
               <p className="text-xs text-stone-500">7 hari terakhir</p>
             </div>
             <Link href="/reports" className="text-xs font-semibold text-teal-600 hover:underline">Laporan</Link>
@@ -130,8 +130,8 @@ export default async function DashboardPage() {
       <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div className="card xl:col-span-2 overflow-hidden">
           <div className="flex items-center justify-between p-5 pb-3">
-            <h3 className="font-bold text-forest-900">Recent Transactions</h3>
-            <Link href="/orders" className="flex items-center gap-1 text-xs font-semibold text-teal-600 hover:underline">Semua order <ArrowRight className="size-3.5" /></Link>
+            <h3 className="font-bold text-forest-900">Transaksi Terbaru</h3>
+            <Link href="/orders" className="flex items-center gap-1 text-xs font-semibold text-teal-600 hover:underline">Semua pesanan <ArrowRight className="size-3.5" /></Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px]">
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
 
         <div className="card p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-forest-900 flex items-center gap-2">Low-Stock Alerts {lowStock.length > 0 && <span className="chip bg-amber-50 text-amber-700">{lowStock.length}</span>}</h3>
+            <h3 className="font-bold text-forest-900 flex items-center gap-2">Peringatan Stok Menipis {lowStock.length > 0 && <span className="chip bg-amber-50 text-amber-700">{lowStock.length}</span>}</h3>
             <Link href="/inventory" className="text-xs font-semibold text-teal-600 hover:underline">Kelola stok</Link>
           </div>
           {lowStock.length === 0 ? (

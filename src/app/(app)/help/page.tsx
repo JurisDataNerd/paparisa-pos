@@ -5,15 +5,15 @@ import { PageHeader } from "@/components/ui";
 export default async function HelpPage() {
   await requirePage();
   const guides = [
-    { icon: ShoppingCart, title: "Transaksi Kasir (POS)", desc: "Pilih kategori atau cari menu, klik tombol + untuk tambah cepat atau klik kartu produk untuk memilih suhu, ukuran, dan level gula." },
-    { icon: ReceiptText, title: "Checkout & Pembayaran", desc: "Tekan Checkout · Pay di kolom keranjang. Pilih Tunai, QRIS, Debit, atau Transfer. Untuk Tunai, masukkan nominal atau gunakan tombol nominal cepat." },
-    { icon: Printer, title: "Cetak Struk", desc: "Setelah pembayaran berhasil, klik Cetak Struk untuk mencetak ke printer thermal 80mm. Anda juga bisa cetak ulang dari menu Orders." },
-    { icon: Boxes, title: "Kelola Stok", desc: "Stok otomatis berkurang saat transaksi berhasil dan kembali jika order di-void. Lakukan restock atau penyesuaian di menu Inventory." },
+    { icon: ShoppingCart, title: "Transaksi Kasir (POS)", desc: "Pilih kategori atau cari menu, klik tombol + untuk tambah cepat atau klik kartu produk untuk memilih suhu, ukuran, dan tingkat gula." },
+    { icon: ReceiptText, title: "Pembayaran & Struk", desc: "Tekan Bayar Sekarang di kolom pesanan. Pilih Tunai, QRIS, Debit, atau Transfer. Untuk Tunai, masukkan nominal atau gunakan tombol nominal cepat." },
+    { icon: Printer, title: "Cetak Struk", desc: "Setelah pembayaran berhasil, klik Cetak Struk untuk mencetak ke printer thermal 80mm. Anda juga bisa cetak ulang dari menu Pesanan." },
+    { icon: Boxes, title: "Kelola Stok", desc: "Stok otomatis berkurang saat transaksi berhasil dan kembali jika pesanan dibatalkan. Lakukan penambahan atau penyesuaian di menu Inventaris." },
   ];
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
-      <PageHeader title="Help & Support" subtitle="Panduan singkat operasional Paparisa Coffee POS." />
+      <PageHeader title="Bantuan & Dukungan" subtitle="Panduan singkat operasional Paparisa Coffee POS." />
 
       <div className="grid sm:grid-cols-2 gap-4">
         {guides.map((g) => {
