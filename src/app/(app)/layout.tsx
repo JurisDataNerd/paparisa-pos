@@ -1,4 +1,5 @@
 import { Shell } from "@/components/shell";
+import { SyncProvider } from "@/components/sync-provider";
 import { requirePage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { witDayStart } from "@/lib/format";
@@ -11,8 +12,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ]);
   const lowStock = tracked.filter((p) => p.stock <= p.lowStockThreshold).map(({ id, name, stock }) => ({ id, name, stock }));
   return (
-    <Shell user={user} notif={{ lowStock, recent: recent.map((o) => ({ ...o, createdAt: o.createdAt.toISOString() })) }}>
-      {children}
-    </Shell>
+    <SyncProvider>
+      <Shell user={user} notif={{ lowStock, recent: recent.map((o) => ({ ...o, createdAt: o.createdAt.toISOString() })) }}>
+        {children}
+      </Shell>
+    </SyncProvider>
   );
 }

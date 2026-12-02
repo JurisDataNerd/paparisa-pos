@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui";
 import { PwaRegister } from "@/components/pwa-register";
-import { SyncProvider } from "@/components/sync-provider";
 
 export const metadata: Metadata = {
   title: "Paparisa Coffee POS — Banda Neira",
@@ -35,10 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans" suppressHydrationWarning>
         <ToastProvider>
-          <SyncProvider>
-            {children}
-            <PwaRegister />
-          </SyncProvider>
+          {children}
+          <PwaRegister />
         </ToastProvider>
       </body>
     </html>

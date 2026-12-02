@@ -77,8 +77,10 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
 
     const queue = await getOutboxOrders();
     if (!queue.length) {
-      await refreshCatalog();
-      if (!silent) toast("success", "Semua data sudah sinkron");
+      if (!silent) {
+        await refreshCatalog();
+        toast("success", "Semua data sudah sinkron");
+      }
       return { synced: 0, failed: 0 };
     }
 
