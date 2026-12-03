@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSettings, requirePage } from "@/lib/auth";
+import { getDayShiftOverview } from "@/lib/shift-server";
 import { PosClient } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +17,6 @@ export default async function PosPage({ searchParams }: { searchParams: Promise<
     prisma.customer.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, phone: true, points: true } }),
     getSettings(),
   ]);
-  return <PosClient categories={categories} products={products} customers={customers} settings={settings} cashier={user} initialQuery={q ?? ""} />;
+  const shiftOverview = await getDayShiftOverview(undefined, settings.openingCashFloat);
+  return <PosClient categories={categories} products={products} customers={customers} settings={settings} cashier={user} initialQuery={q ?? ""} initialShiftOverview={shiftOverview} />;
 }

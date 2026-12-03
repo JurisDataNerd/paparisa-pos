@@ -4,15 +4,17 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Banknote, Check, ChevronDown, CircleSlash, Coffee, Cookie, CreditCard, Landmark, LayoutGrid, Leaf, Loader2, Milk, Minus, NotebookPen,
+  Banknote, Check, ChevronDown, CircleSlash, Clock, Coffee, Cookie, CreditCard, Landmark, LayoutGrid, Leaf, Loader2, Milk, Minus, NotebookPen,
   Percent, Plus, Printer, QrCode, Search, ShoppingBag, Sparkles, Trash2, UserPlus, UtensilsCrossed, X, User, CheckCircle2, Snowflake, Flame, ReceiptText,
 } from "lucide-react";
 import { Modal, ConfirmDialog, useToast } from "@/components/ui";
 import { ReceiptView, type Receipt } from "@/components/receipt";
+import { ShiftModal } from "@/components/shift-modal";
 import { Avatar } from "@/components/shell";
 import { cn, PAYMENT_LABEL, ROLE_LABEL, rupiah, witDayKey } from "@/lib/format";
 import { computeTotals, DEFAULT_OPTS, DRINK_OPTIONS, optionLabel, optionSurcharge, type DrinkOpts, type PaymentMethod } from "@/lib/pos";
 import type { StoreSettings } from "@/lib/auth";
+import type { TodayShiftsOverview } from "@/lib/shift-server";
 import { useSync } from "@/components/sync-provider";
 import { loadMenuSnapshot, saveMenuSnapshot, type OutboxOrder } from "@/lib/offline-db";
 import { checkoutAction, quickAddCustomer } from "./actions";
@@ -36,9 +38,9 @@ function ProductImage({ p, className, sizes }: { p: { image: string | null; name
 }
 
 /* ---------------- Main ---------------- */
-export function PosClient({ categories: initialCategories, products: initialProducts, customers: initialCustomers, settings: initialSettings, cashier, initialQuery }: {
+export function PosClient({ categories: initialCategories, products: initialProducts, customers: initialCustomers, settings: initialSettings, cashier, initialQuery, initialShiftOverview }: {
   categories: Category[]; products: Product[]; customers: Customer[]; settings: StoreSettings;
-  cashier: { name: string; role: string }; initialQuery: string;
+  cashier: { name: string; role: string }; initialQuery: string; initialShiftOverview: TodayShiftsOverview;
 }) {
   const toast = useToast();
   const router = useRouter();
@@ -90,6 +92,9 @@ export function PosClient({ categories: initialCategories, products: initialProd
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [mobileCart, setMobileCart] = useState(false);
+  const [shiftOverview, setShiftOverview] = useState<TodayShiftsOverview>(initialShiftOverview);
+  const [shiftOpen, setShiftOpen] = useState(false);
+  useEffect(() => { setShiftOverview(initialShiftOverview); }, [initialShiftOverview]);
 
   // persist cart across reloads; always respect updated defaultDiscountRate when cart is empty or no custom discount
   useEffect(() => {
@@ -169,6 +174,16 @@ export function PosClient({ categories: initialCategories, products: initialProd
   };
 
   const activeCat = categories.find((c) => c.id === cat);
+  const currentShiftId = shiftOverview.activeShiftId ?? shiftOverview.recommendedShiftId;
+  const currentShift = shiftOverview.shifts[currentShiftId];
+  const shiftStatusLabel =
+    currentShift.session?.status === "CLOSED"
+      ? "Ditutup"
+      : currentShift.session?.status === "OPEN"
+        ? "Aktif"
+        : shiftOverview.activeShiftId
+          ? "Buka Shift"
+          : "Di Luar Jam";
 
   const cartPanel = (
     <CartPanel
@@ -186,7 +201,28 @@ export function PosClient({ categories: initialCategories, products: initialProd
       <section className="flex-1 min-w-0 flex flex-col md:overflow-hidden">
         <div className="px-4 sm:px-6 lg:px-8 pt-5 md:pt-6 space-y-5 shrink-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h1 className="text-2xl font-extrabold tracking-tight text-forest-900">Pilih Kategori</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-forest-900">Pilih Kategori</h1>
+              <button
+                type="button"
+                onClick={() => setShiftOpen(true)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-xl border px-3 h-9 text-xs font-bold transition cursor-pointer shadow-xs",
+                  currentShift.session?.status === "OPEN"
+                    ? "bg-forest-50 border-forest-200 text-forest-800 hover:bg-forest-100"
+                    : currentShift.session?.status === "CLOSED"
+                      ? "bg-stone-100 border-stone-200 text-stone-700 hover:bg-stone-200/70"
+                      : "bg-white border-cream-300 text-forest-900 hover:bg-cream-50"
+                )}
+                title="Kelola buka/tutup shift & rekap kas laci"
+              >
+                <Clock className="size-3.5 text-teal-600" />
+                <span>{currentShift.name} ({currentShift.shortTime})</span>
+                <span className="rounded-md bg-white/80 px-1.5 py-0.5 text-[10px] font-extrabold border border-black/5">
+                  {shiftStatusLabel}
+                </span>
+              </button>
+            </div>
             <div className="relative w-full sm:max-w-xs">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-stone-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" aria-label="Cari produk"
@@ -301,6 +337,13 @@ export function PosClient({ categories: initialCategories, products: initialProd
           </div>
         )}
       </Modal>
+      <ShiftModal
+        open={shiftOpen}
+        onClose={() => setShiftOpen(false)}
+        overview={shiftOverview}
+        storeName={settings.storeName}
+        onUpdated={setShiftOverview}
+      />
     </div>
   );
 }
@@ -577,7 +620,7 @@ function CustomerModal({ open, onClose, customers, selected, onSelect, onCreated
   return (
     <Modal open={open} onClose={onClose} title="Pelanggan" subtitle="Pilih pelanggan untuk mengumpulkan poin" size="sm">
       {adding ? (
-        <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await quickAddCustomer(name, phone); if (r.ok) onCreated(r.customer); else setErr(r.error); }); }} className="space-y-3">
+        <form onSubmit={(e) => { e.preventDefault(); start(async () => { try { const r = await quickAddCustomer(name, phone); if (r.ok) onCreated(r.customer); else setErr(r.error); } catch { setErr("Koneksi ke server terputus. Coba lagi."); } }); }} className="space-y-3">
           <div><label className="label">Nama</label><input value={name} onChange={(e) => setName(e.target.value)} className="input" required autoFocus /></div>
           <div><label className="label">No. HP</label><input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" inputMode="tel" /></div>
           {err && <p className="text-xs text-red-600">{err}</p>}

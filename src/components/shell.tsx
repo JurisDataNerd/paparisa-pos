@@ -11,6 +11,7 @@ import { Logo } from "@/components/logo";
 import { cn, fmtTime, ROLE_LABEL, rupiah, TZ } from "@/lib/format";
 import { logoutAction } from "@/app/actions/auth";
 import { globalSearch } from "@/app/actions/search";
+import { useToast } from "@/components/ui";
 import { useSync } from "@/components/sync-provider";
 
 type ShellUser = { id: string; name: string; email: string; role: string };
@@ -90,6 +91,34 @@ function NavList({
   );
 }
 
+function LogoutButton({
+  className,
+  labelClassName,
+  label = "Keluar",
+}: {
+  className: string;
+  labelClassName?: string;
+  label?: string;
+}) {
+  const toast = useToast();
+  const [pending, start] = useTransition();
+  const handleLogout = () => {
+    start(async () => {
+      try {
+        await logoutAction();
+      } catch {
+        toast("error", "Gagal keluar", "Koneksi ke server terputus. Muat ulang halaman lalu coba lagi.");
+      }
+    });
+  };
+  return (
+    <button type="button" onClick={handleLogout} disabled={pending} title={label} className={className}>
+      {pending ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <LogOut className="size-4 shrink-0" />}
+      <span className={labelClassName}>{label}</span>
+    </button>
+  );
+}
+
 function SidebarFooter({ user, collapseMode }: { user: ShellUser; collapseMode: CollapseMode }) {
   const pad =
     collapseMode === "always"
@@ -122,11 +151,10 @@ function SidebarFooter({ user, collapseMode }: { user: ShellUser; collapseMode: 
           <p className="text-[11px] text-stone-500">{ROLE_LABEL[user.role]}</p>
         </div>
       </div>
-      <form action={logoutAction}>
-        <button title="Keluar" className={cn("w-full flex items-center gap-3 rounded-xl h-9 px-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer", pad)}>
-          <LogOut className="size-5 shrink-0" /><span className={cn(hide)}>Keluar</span>
-        </button>
-      </form>
+      <LogoutButton
+        className={cn("w-full flex items-center gap-3 rounded-xl h-9 px-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer disabled:opacity-50", pad)}
+        labelClassName={cn(hide)}
+      />
     </div>
   );
 }
@@ -189,8 +217,21 @@ function GlobalSearch() {
 
   useEffect(() => {
     if (q.trim().length < 2) { setRes(null); return; }
-    const t = setTimeout(() => start(async () => setRes(await globalSearch(q))), 220);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    const t = setTimeout(() => {
+      start(async () => {
+        try {
+          const data = await globalSearch(q);
+          if (!cancelled) setRes(data);
+        } catch {
+          if (!cancelled) setRes({ products: [], customers: [], orders: [] });
+        }
+      });
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [q]);
   useEffect(() => {
     const onDoc = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -301,7 +342,7 @@ function ProfileMenu({ user }: { user: ShellUser }) {
           <Link href="/profile" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-cream-50"><User className="size-4 text-teal-600" />Profil saya</Link>
           {user.role === "ADMIN" && <Link href="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-cream-50"><Settings className="size-4 text-teal-600" />Pengaturan</Link>}
           <Link href="/help" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-cream-50"><CircleHelp className="size-4 text-teal-600" />Bantuan</Link>
-          <form action={logoutAction}><button className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer"><LogOut className="size-4" />Keluar</button></form>
+          <LogoutButton className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-50" />
         </div>
       )}
     </div>
