@@ -104,6 +104,14 @@ export function PwaRegister() {
 
   const isPublicMenu = pathname === "/menu" || pathname?.startsWith("/menu/");
 
+  const isDismissed = useCallback(() => {
+    try {
+      return sessionStorage.getItem(DISMISS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }, []);
+
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       if (process.env.NODE_ENV === "production") {
@@ -130,8 +138,15 @@ export function PwaRegister() {
       }
     }
 
+    const revealIfEligible = () => {
+      if (!isPublicMenu && !isRunningStandalone() && !isDismissed()) {
+        setOpen(true);
+      }
+    };
+
     if (window.__pprInstallPrompt) {
       setDeferred(window.__pprInstallPrompt);
+      revealIfEligible();
     }
 
     const onPrompt = (e: Event) => {
@@ -139,11 +154,13 @@ export function PwaRegister() {
       const promptEvent = e as BeforeInstallPromptEvent;
       window.__pprInstallPrompt = promptEvent;
       setDeferred(promptEvent);
+      revealIfEligible();
     };
 
     const onEarlyReady = () => {
       if (window.__pprInstallPrompt) {
         setDeferred(window.__pprInstallPrompt);
+        revealIfEligible();
       }
     };
 
@@ -163,29 +180,32 @@ export function PwaRegister() {
       window.removeEventListener("ppr-install-ready", onEarlyReady);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, [toast]);
+  }, [isDismissed, isPublicMenu, toast]);
 
   useEffect(() => {
     if (isPublicMenu) {
       setOpen(false);
       return;
     }
-    if (isRunningStandalone()) return;
-    try {
-      if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
-    } catch {
-      // Ignore storage access errors in restricted modes
-    }
+    if (isRunningStandalone() || isDismissed()) return;
 
-    setDevice(detectDevice());
-    setSecureContext(window.isSecureContext);
+    const detected = detectDevice();
+    const secure = window.isSecureContext;
+    setDevice(detected);
+    setSecureContext(secure);
+
+    const canWaitForPrompt =
+      detected !== "ios" &&
+      secure &&
+      process.env.NODE_ENV === "production" &&
+      !window.__pprInstallPrompt;
 
     const timer = window.setTimeout(() => {
       setOpen(true);
-    }, 500);
+    }, canWaitForPrompt ? 2500 : 500);
 
     return () => window.clearTimeout(timer);
-  }, [isPublicMenu]);
+  }, [isDismissed, isPublicMenu]);
 
   const dismiss = useCallback(() => {
     setOpen(false);
