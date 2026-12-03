@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
-  Bell, ChevronsLeft, ChevronsRight, CircleHelp, Clock, Coffee, LogOut, Menu, ReceiptText, RefreshCw, Search, Settings, User, Users, Wifi, WifiOff, X, AlertTriangle, CalendarDays,
+  Bell, ChevronsLeft, ChevronsRight, CircleHelp, Clock, Coffee, Loader2, LogOut, Menu, ReceiptText, RefreshCw, Search, Settings, User, Users, Wifi, WifiOff, X, AlertTriangle, CalendarDays,
 } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { Logo } from "@/components/logo";
@@ -22,23 +22,67 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return <span className={cn("grid place-items-center rounded-full bg-gradient-to-br from-teal-500 to-forest-700 text-white font-bold shrink-0", className ?? "size-10 text-sm")}>{initials(name)}</span>;
 }
 
-function NavList({ role, collapsed, onNavigate }: { role: string; collapsed: boolean; onNavigate?: () => void }) {
+type CollapseMode = "never" | "tablet" | "always";
+
+function NavList({
+  role,
+  collapseMode,
+  pendingHref,
+  onSelect,
+}: {
+  role: string;
+  collapseMode: CollapseMode;
+  pendingHref: string | null;
+  onSelect: (href: string) => void;
+}) {
   const path = usePathname();
+  const displayPath = pendingHref ?? path;
+  const linkPad =
+    collapseMode === "always"
+      ? "justify-center px-0"
+      : collapseMode === "tablet"
+        ? "justify-center px-0 lg:justify-start lg:px-3"
+        : "";
+  const labelHide =
+    collapseMode === "always"
+      ? "hidden"
+      : collapseMode === "tablet"
+        ? "hidden lg:inline"
+        : "";
+  const barShow =
+    collapseMode === "always"
+      ? "hidden"
+      : collapseMode === "tablet"
+        ? "hidden lg:block"
+        : "block";
+
   return (
     <nav className="flex-1 min-h-0 overflow-y-auto scrollbar-thin px-3 py-1.5 space-y-0.5" aria-label="Navigasi utama">
       {NAV.filter((n) => n.roles.includes(role)).map((n) => {
-        const active = path === n.href || path.startsWith(n.href + "/");
+        const active = displayPath === n.href || displayPath.startsWith(n.href + "/");
+        const isPending = pendingHref === n.href && path !== n.href;
         const I = n.icon;
         return (
-          <Link key={n.href} href={n.href} onClick={onNavigate} title={n.label} aria-current={active ? "page" : undefined}
+          <Link
+            key={n.href}
+            href={n.href}
+            prefetch={false}
+            onClick={() => onSelect(n.href)}
+            title={n.label}
+            aria-current={active ? "page" : undefined}
             className={cn(
               "group relative flex items-center gap-3 rounded-xl h-10 px-3 text-sm font-semibold transition-all duration-150",
-              collapsed && "justify-center px-0",
+              linkPad,
               active ? "bg-forest-700 text-white shadow-sm" : "text-stone-600 hover:bg-cream-100 hover:text-forest-800"
-            )}>
-            {active && !collapsed && <span className="absolute -left-3 top-2 bottom-2 w-1 rounded-r-full bg-coffee-500" />}
-            <I className={cn("size-5 shrink-0 transition-transform group-hover:scale-110", active ? "text-white" : "text-teal-600")} />
-            <span className={cn("truncate", collapsed && "hidden")}>{n.label}</span>
+            )}
+          >
+            {active && <span className={cn("absolute -left-3 top-2 bottom-2 w-1 rounded-r-full bg-coffee-500", barShow)} />}
+            {isPending ? (
+              <Loader2 className="size-5 shrink-0 animate-spin text-white" />
+            ) : (
+              <I className={cn("size-5 shrink-0 transition-transform group-hover:scale-110", active ? "text-white" : "text-teal-600")} />
+            )}
+            <span className={cn("truncate", labelHide)}>{n.label}</span>
           </Link>
         );
       })}
@@ -46,33 +90,65 @@ function NavList({ role, collapsed, onNavigate }: { role: string; collapsed: boo
   );
 }
 
-function SidebarFooter({ user, collapsed }: { user: ShellUser; collapsed: boolean }) {
+function SidebarFooter({ user, collapseMode }: { user: ShellUser; collapseMode: CollapseMode }) {
+  const pad =
+    collapseMode === "always"
+      ? "justify-center px-0"
+      : collapseMode === "tablet"
+        ? "justify-center px-0 lg:justify-start lg:px-3"
+        : "";
+  const boxPad =
+    collapseMode === "always"
+      ? "justify-center p-1.5"
+      : collapseMode === "tablet"
+        ? "justify-center p-1.5 lg:justify-start lg:p-2"
+        : "";
+  const hide =
+    collapseMode === "always"
+      ? "hidden"
+      : collapseMode === "tablet"
+        ? "hidden lg:block"
+        : "";
+
   return (
     <div className="shrink-0 border-t border-cream-200 p-2.5 space-y-1 bg-white">
-      <Link href="/help" title="Bantuan & Dukungan" className={cn("flex items-center gap-3 rounded-xl h-9 px-3 text-sm font-semibold text-stone-600 hover:bg-cream-100 hover:text-forest-800 transition", collapsed && "justify-center px-0")}>
-        <CircleHelp className="size-5 text-ocean-500 shrink-0" /><span className={cn(collapsed && "hidden")}>Bantuan & Dukungan</span>
+      <Link href="/help" prefetch={false} title="Bantuan & Dukungan" className={cn("flex items-center gap-3 rounded-xl h-9 px-3 text-sm font-semibold text-stone-600 hover:bg-cream-100 hover:text-forest-800 transition", pad)}>
+        <CircleHelp className="size-5 text-ocean-500 shrink-0" /><span className={cn(hide)}>Bantuan & Dukungan</span>
       </Link>
-      <div className={cn("flex items-center gap-2.5 rounded-xl p-2 bg-cream-50", collapsed && "justify-center p-1.5")}>
+      <div className={cn("flex items-center gap-2.5 rounded-xl p-2 bg-cream-50", boxPad)}>
         <Avatar name={user.name} className="size-8 text-xs" />
-        <div className={cn("min-w-0 flex-1", collapsed && "hidden")}>
+        <div className={cn("min-w-0 flex-1", hide)}>
           <p className="text-xs font-bold text-forest-900 truncate">{user.name}</p>
           <p className="text-[11px] text-stone-500">{ROLE_LABEL[user.role]}</p>
         </div>
       </div>
       <form action={logoutAction}>
-        <button title="Keluar" className={cn("w-full flex items-center gap-3 rounded-xl h-9 px-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer", collapsed && "justify-center px-0")}>
-          <LogOut className="size-5 shrink-0" /><span className={cn(collapsed && "hidden")}>Keluar</span>
+        <button title="Keluar" className={cn("w-full flex items-center gap-3 rounded-xl h-9 px-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer", pad)}>
+          <LogOut className="size-5 shrink-0" /><span className={cn(hide)}>Keluar</span>
         </button>
       </form>
     </div>
   );
 }
 
-function Brand({ collapsed }: { collapsed: boolean }) {
+function Brand({ collapseMode }: { collapseMode: CollapseMode }) {
   return (
-    <Link href="/dashboard" className={cn("flex items-center px-5 h-16 shrink-0", collapsed && "justify-center px-0")}>
-      {collapsed ? (
+    <Link
+      href="/dashboard"
+      prefetch={false}
+      className={cn(
+        "flex items-center px-5 h-16 shrink-0",
+        collapseMode === "always" && "justify-center px-0",
+        collapseMode === "tablet" && "justify-center px-0 lg:justify-start lg:px-5"
+      )}
+    >
+      {collapseMode === "always" ? (
         <Logo className="size-10 shrink-0" />
+      ) : collapseMode === "tablet" ? (
+        <>
+          <Logo className="size-10 shrink-0 lg:hidden" />
+          <Logo variant="full" className="hidden lg:block h-10 w-auto" />
+        </>
       ) : (
         <Logo variant="full" className="h-10 w-auto" />
       )}
@@ -270,10 +346,27 @@ export function Shell({ user, notif, children }: { user: ShellUser; notif: Notif
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const path = usePathname();
   useEffect(() => { setCollapsed(localStorage.getItem("ppr_sidebar") === "1"); }, []);
-  useEffect(() => { setDrawer(false); setMobileSearch(false); }, [path]);
+  useEffect(() => {
+    setDrawer(false);
+    setMobileSearch(false);
+    setPendingHref(null);
+  }, [path]);
+  useEffect(() => {
+    if (!pendingHref) return;
+    const timer = window.setTimeout(() => setPendingHref(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [pendingHref]);
   const toggle = () => { setCollapsed((c) => { localStorage.setItem("ppr_sidebar", c ? "0" : "1"); return !c; }); };
+  const handleSelect = (href: string) => {
+    setDrawer(false);
+    if (href !== path && !path.startsWith(href + "/")) {
+      setPendingHref(href);
+    }
+  };
+  const desktopMode: CollapseMode = collapsed ? "always" : "tablet";
   const allowedNav = NAV.filter((n) => n.roles.includes(user.role));
   const bottomNav = ["/pos", "/orders", "/customers", "/dashboard"]
     .map((href) => allowedNav.find((n) => n.href === href))
@@ -283,15 +376,10 @@ export function Shell({ user, notif, children }: { user: ShellUser; notif: Notif
     <div className="min-h-dvh flex">
       {/* Desktop / tablet sidebar: rail on tablet, full on desktop unless collapsed */}
       <aside className={cn("hidden md:flex flex-col sticky top-0 h-dvh shrink-0 bg-white border-r border-cream-200 transition-[width] duration-200 w-20 pt-safe", !collapsed && "lg:w-64")}>
-        <div className="lg:hidden flex flex-col flex-1 min-h-0">
-          <Brand collapsed />
-          <NavList role={user.role} collapsed />
-          <SidebarFooter user={user} collapsed />
-        </div>
-        <div className="hidden lg:flex flex-col flex-1 min-h-0">
-          <Brand collapsed={collapsed} />
-          <NavList role={user.role} collapsed={collapsed} />
-          <SidebarFooter user={user} collapsed={collapsed} />
+        <div className="flex flex-col flex-1 min-h-0">
+          <Brand collapseMode={desktopMode} />
+          <NavList role={user.role} collapseMode={desktopMode} pendingHref={pendingHref} onSelect={handleSelect} />
+          <SidebarFooter user={user} collapseMode={desktopMode} />
         </div>
         <button onClick={toggle} aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
           className="hidden lg:grid absolute -right-3 top-5 z-20 size-6 place-items-center rounded-full bg-white border border-cream-300 text-stone-500 hover:text-forest-700 shadow-sm cursor-pointer">
@@ -304,11 +392,11 @@ export function Shell({ user, notif, children }: { user: ShellUser; notif: Notif
         <div className="md:hidden fixed inset-0 z-[80]">
           <div className="absolute inset-0 bg-forest-900/40 animate-fade-in" onClick={() => setDrawer(false)} />
           <aside className="absolute left-0 top-0 bottom-0 w-72 bg-white flex flex-col shadow-pop animate-slide-in pt-safe pb-safe">
-            <div className="flex items-center justify-between pr-3"><Brand collapsed={false} />
+            <div className="flex items-center justify-between pr-3"><Brand collapseMode="never" />
               <button onClick={() => setDrawer(false)} aria-label="Tutup menu" className="grid place-items-center size-11 rounded-xl hover:bg-cream-100 cursor-pointer"><X className="size-5" /></button>
             </div>
-            <NavList role={user.role} collapsed={false} onNavigate={() => setDrawer(false)} />
-            <SidebarFooter user={user} collapsed={false} />
+            <NavList role={user.role} collapseMode="never" pendingHref={pendingHref} onSelect={handleSelect} />
+            <SidebarFooter user={user} collapseMode="never" />
           </aside>
         </div>
       )}
@@ -356,14 +444,16 @@ export function Shell({ user, notif, children }: { user: ShellUser; notif: Notif
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-cream-200 shadow-[0_-4px_20px_rgba(15,44,30,0.06)] pb-safe" aria-label="Navigasi utama mobile">
         <div className="grid grid-cols-5 h-16 px-1">
           {bottomNav.slice(0, 4).map((n) => {
-            const active = path === n.href || path.startsWith(n.href + "/");
+            const displayPath = pendingHref ?? path;
+            const active = displayPath === n.href || displayPath.startsWith(n.href + "/");
+            const isPending = pendingHref === n.href && path !== n.href;
             const I = n.icon;
             return (
-              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
+              <Link key={n.href} href={n.href} prefetch={false} onClick={() => handleSelect(n.href)} aria-current={active ? "page" : undefined}
                 className={cn("flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition",
                   active ? "text-forest-800" : "text-stone-500")}>
                 <span className={cn("grid place-items-center w-10 h-7 rounded-full transition", active && "bg-forest-100 text-forest-800")}>
-                  <I className="size-4" />
+                  {isPending ? <Loader2 className="size-4 animate-spin" /> : <I className="size-4" />}
                 </span>
                 <span className="truncate max-w-full px-1">{n.href === "/pos" ? "Kasir" : n.label}</span>
               </Link>

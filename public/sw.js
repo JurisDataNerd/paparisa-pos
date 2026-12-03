@@ -1,9 +1,5 @@
-const CACHE_NAME = "paparisa-pos-v4";
+const CACHE_NAME = "paparisa-pos-v5";
 const SHELL_ROUTES = [
-  "/pos",
-  "/orders",
-  "/customers",
-  "/dashboard",
   "/login",
   "/logo-paparisa.png",
   "/logo-paparisa-1.png",
@@ -43,10 +39,11 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  if (req.headers.get("Next-Action")) return;
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Never cache API endpoints or Next.js RSC flight/data mutations
+  // Never cache API endpoints
   if (url.pathname.startsWith("/api/")) return;
 
   // Cache-first for immutable Next build assets, icons, and product photos
@@ -71,6 +68,27 @@ self.addEventListener("fetch", (event) => {
           })
           .catch(() => Response.error());
       })
+    );
+    return;
+  }
+
+  // Network-first for Next.js App Router soft-navigation RSC payloads, with offline cache fallback
+  const isRsc = url.searchParams.has("_rsc") || req.headers.get("RSC") === "1";
+  if (isRsc && !req.headers.get("Next-Router-Prefetch")) {
+    const cacheKey = `${url.origin}${url.pathname}?__rsc_cache=1`;
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok && !res.redirected) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cached = await caches.match(cacheKey, { ignoreVary: true });
+          return cached ?? Response.error();
+        })
     );
     return;
   }
